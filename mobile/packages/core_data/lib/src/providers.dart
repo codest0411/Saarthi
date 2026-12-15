@@ -53,3 +53,20 @@ final consentProvider =
 final perfLoggerProvider = Provider<PerfLogger>((ref) {
   return PerfLogger(ref.watch(databaseProvider));
 });
+
+final todayLedgerSummaryProvider = StreamProvider<LedgerSummarySnapshot>((ref) {
+  return ref.watch(databaseProvider).watchTodaySummary();
+});
+
+final weeklyLedgerSummaryProvider =
+    StreamProvider<LedgerSummarySnapshot>((ref) {
+  return ref.watch(databaseProvider).watchWeeklySummary();
+});
+
+final recentLedgerEntriesProvider = StreamProvider<List<LedgerEntry>>((ref) {
+  return ref.watch(databaseProvider).watchRecentLedgerEntries(limit: 30);
+});
+
+final outstandingDuesProvider = StreamProvider<List<DuesRecord>>((ref) {
+  return ref.watch(databaseProvider).watchOutstandingDues();
+});

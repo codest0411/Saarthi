@@ -126,6 +126,110 @@ class SaarthiDatabase extends _$SaarthiDatabase {
           ..limit(limit))
         .get();
   }
+
+  /// Atomically persists confirmed ledger entries and updates udhaar balances.
+  Future<void> saveConfirmedLedgerEntries(
+    List<LedgerEntriesCompanion> entries,
+  ) async {
+    await transaction(() async {
+      for (final entry in entries) {
+        await into(ledgerEntries).insertOnConflictUpdate(entry);
+        final type = entry.entryType.value;
+        final person = entry.personName.value?.trim();
+        final amount = entry.amount.value;
+
+        if (person != null &&
+            person.isNotEmpty &&
+            (type == 'udhaar_given' || type == 'udhaar_received')) {
+          final delta = type == 'udhaar_given' ? amount : -amount;
+          final existing = await (select(duesRecords)
+                ..where((t) => t.personName.equals(person)))
+              .getSingleOrNull();
+          final nextBalance = ((existing?.netBalance ?? 0.0) + delta)
+              .clamp(0.0, double.infinity);
+
+          await into(duesRecords).insertOnConflictUpdate(
+            DuesRecordsCompanion.insert(
+              personName: person,
+              netBalance: Value(nextBalance),
+              updatedAt: Value(DateTime.now()),
+            ),
+          );
+        }
+      }
+    });
+  }
+
+  Stream<List<DuesRecord>> watchOutstandingDues() {
+    return (select(duesRecords)
+          ..where((t) => t.netBalance.isBiggerThanValue(0.01))
+          ..orderBy([(t) => OrderingTerm.desc(t.netBalance)]))
+        .watch();
+  }
+
+  Stream<LedgerSummarySnapshot> watchTodaySummary() {
+    final now = DateTime.now();
+    final startOfDay = DateTime(now.year, now.month, now.day);
+    return _watchSummarySince(startOfDay);
+  }
+
+  Stream<LedgerSummarySnapshot> watchWeeklySummary() {
+    final startOfWeek = DateTime.now().subtract(const Duration(days: 7));
+    return _watchSummarySince(startOfWeek);
+  }
+
+  Stream<LedgerSummarySnapshot> _watchSummarySince(DateTime since) {
+    final entriesStream = (select(ledgerEntries)
+          ..where((t) => t.createdAt.isBiggerOrEqualValue(since)))
+        .watch();
+
+    return entriesStream.asyncMap((rows) async {
+      var income = 0.0;
+      var fuel = 0.0;
+      var expense = 0.0;
+      for (final row in rows) {
+        switch (row.entryType) {
+          case 'income':
+            income += row.amount;
+          case 'fuel':
+            fuel += row.amount;
+          case 'expense':
+            expense += row.amount;
+        }
+      }
+      final dues = await (select(duesRecords)
+            ..where((t) => t.netBalance.isBiggerThanValue(0.01)))
+          .get();
+      final pendingUdhaar =
+          dues.fold<double>(0.0, (sum, item) => sum + item.netBalance);
+
+      return LedgerSummarySnapshot(
+        totalIncome: income,
+        totalFuel: fuel,
+        totalExpense: expense,
+        pendingUdhaar: pendingUdhaar,
+        entryCount: rows.length,
+      );
+    });
+  }
+}
+
+class LedgerSummarySnapshot {
+  const LedgerSummarySnapshot({
+    this.totalIncome = 0,
+    this.totalFuel = 0,
+    this.totalExpense = 0,
+    this.pendingUdhaar = 0,
+    this.entryCount = 0,
+  });
+
+  final double totalIncome;
+  final double totalFuel;
+  final double totalExpense;
+  final double pendingUdhaar;
+  final int entryCount;
+
+  double get netEarnings => totalIncome - totalFuel - totalExpense;
 }
 
 LazyDatabase _openConnection() {

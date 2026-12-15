@@ -15,6 +15,8 @@ Third-party packages, pretrained models, and datasets used are documented below 
 | `tflite_flutter` | On-device LiteRT/TFLite inference | Apache-2.0 |
 | `fftea` | Fast Fourier Transform for log-mel DSP | MIT |
 | `permission_handler` | Runtime mic/location/camera permissions | MIT |
+| `speech_to_text` | Android on-device SpeechRecognizer wrapper | BSD-3-Clause |
+| `url_launcher` | WhatsApp & SMS reminder intents | BSD-3-Clause |
 | `intl` | Number/date formatting | BSD-3-Clause |
 
 *(Additional packages for speech, sensors, foreground service, and camera will be recorded here as added in M2–M4.)*

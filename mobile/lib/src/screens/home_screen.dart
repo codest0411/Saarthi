@@ -1,20 +1,27 @@
+import 'package:core_data/core_data.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// Driver cockpit home screen combining VaaniKhata, EchoGuard, and RoadSense signals.
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final todayAsync = ref.watch(todayLedgerSummaryProvider);
+    final today = todayAsync.valueOrNull ?? const LedgerSummarySnapshot();
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         GlanceCard(
           title: 'Next Recommended Action',
-          value: 'Log today’s fuel & trips by voice',
-          subtitle: 'Tap to speak in Hindi, Marathi, Kannada, or English',
+          value: today.pendingUdhaar > 0
+              ? 'Follow up ₹${today.pendingUdhaar.round()} pending udhaar'
+              : 'Log today’s fuel & trips by voice',
+          subtitle: 'Tap to open VaaniKhata in Hindi, Marathi, Kannada, or English',
           icon: Icons.bolt_rounded,
           accentColor: SaarthiTheme.saffronPrimary,
           badgeText: 'Action',
@@ -22,8 +29,9 @@ class HomeScreen extends StatelessWidget {
         ),
         GlanceCard(
           title: 'Today’s Earnings & Cost/km',
-          value: '₹0 earned • --/km',
-          subtitle: 'Pending udhaar dues: ₹0',
+          value: '₹${today.totalIncome.round()} earned • Net ₹${today.netEarnings.round()}',
+          subtitle:
+              'Spent ₹${(today.totalFuel + today.totalExpense).round()} • Pending dues: ₹${today.pendingUdhaar.round()}',
           icon: Icons.account_balance_wallet_outlined,
           accentColor: SaarthiTheme.healthyGreen,
           onTap: () => context.go('/vaanikhata'),
