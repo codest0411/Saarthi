@@ -33,5 +33,10 @@ void main() {
     expect(find.text('SHIFT COCKPIT'), findsOneWidget);
     expect(find.text('Next Recommended Action'), findsOneWidget);
     expect(find.text('Vehicle Health (EchoGuard)'), findsOneWidget);
+
+    await tester.tap(find.text('Khata'));
+    await tester.pumpAndSettle();
+    expect(find.text('Parse'), findsOneWidget);
+    expect(find.text('Udhaar / Dues Tracker'), findsOneWidget);
   });
 }

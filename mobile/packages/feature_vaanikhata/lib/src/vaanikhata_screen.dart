@@ -129,6 +129,7 @@ class _VaaniKhataScreenState extends ConsumerState<VaaniKhataScreen> {
             const SizedBox(width: 8),
             SizedBox(
               height: 56,
+              width: 96,
               child: FilledButton(
                 onPressed: isDrivingLocked
                     ? null
