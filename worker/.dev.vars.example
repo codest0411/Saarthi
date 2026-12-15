@@ -1,0 +1,2 @@
+# Local development secrets for Wrangler (copy to .dev.vars; never commit .dev.vars)
+DEVICE_TOKEN_SECRET=replace-with-a-random-32-byte-dev-secret
