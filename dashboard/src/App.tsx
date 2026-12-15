@@ -16,7 +16,7 @@ import type { FleetSummary, FleetVehicle, RoadSegment } from './types';
 
 const API_BASE =
   (import.meta.env.VITE_API_BASE_URL as string | undefined) ||
-  'http://127.0.0.1:8787';
+  'https://saarthi-worker.chiragbhandarkar780.workers.dev';
 
 export function App() {
   const [segments, setSegments] = useState<RoadSegment[]>(DEMO_SEGMENTS);

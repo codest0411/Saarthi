@@ -4,23 +4,23 @@ compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
 
 [vars]
-ENVIRONMENT = "development"
-CORS_ORIGIN = "http://localhost:5173"
+ENVIRONMENT = "production"
+CORS_ORIGIN = "https://saarthi.pages.dev"
 
-# Replace database_id and kv/r2 names with your Cloudflare account IDs before deploying.
 [[d1_databases]]
 binding = "DB"
 database_name = "saarthi-db"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "3deba7b3-8b55-4025-9bdb-ff5cf0ae5e7a"
 migrations_dir = "migrations"
 
 [[kv_namespaces]]
 binding = "KV"
-id = "00000000000000000000000000000000"
+id = "f0cdadc4eb9247fd9a6cc0f4743d5975"
 
-[[r2_buckets]]
-binding = "R2"
-bucket_name = "saarthi-media"
+# Enable R2 free tier in Cloudflare Dashboard, create 'saarthi-media', and uncomment:
+# [[r2_buckets]]
+# binding = "R2"
+# bucket_name = "saarthi-media"
 
 [ai]
 binding = "AI"

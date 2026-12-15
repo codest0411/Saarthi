@@ -2,7 +2,7 @@
 class AppConfig {
   static const String apiBaseUrl = String.fromEnvironment(
     'SAARTHI_API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:8787',
+    defaultValue: 'https://saarthi-worker.chiragbhandarkar780.workers.dev',
   );
 
   static const String appVersion = '0.1.0';
