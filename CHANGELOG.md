@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0] - Milestone 4 (RoadSense, Aggregation & Dashboard)
+
+### Added
+- Implemented Cloudflare Worker `POST /v1/events/road`, `GET /v1/roadmap`, `POST /v1/fleet/vehicles`, and `GET /v1/fleet/health` with D1 segment aggregation and Vitest coverage.
+- Built Cloudflare Pages dashboard (`/dashboard`) using React, Vite, Tailwind CSS, and Leaflet with road-health heatmap, worst segments list, CSV export, and fleet maintenance monitor.
+- Implemented `RoadSenseClassifier` (IMU + GPS pothole vs. speed-breaker detection + coordinate coarsening) and bundled `demo_bumpy_road.csv` 50 Hz sensor trace.
+- Implemented RoadSense foreground sensing, optional privacy-safe camera pothole heuristic (zero frame/PII retention), WorkManager sync, smoother-route suggestions, and Home Cockpit integration.
+
 ## [0.3.0] - Milestone 3 (EchoGuard End-to-End)
 
 ### Added

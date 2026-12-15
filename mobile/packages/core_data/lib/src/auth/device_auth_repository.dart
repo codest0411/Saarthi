@@ -13,6 +13,13 @@ class DeviceAuthRepository {
   })  : _dio = dio,
         _storage = storage;
 
+  factory DeviceAuthRepository.withDefaultStorage(Dio dio) {
+    return DeviceAuthRepository(
+      dio: dio,
+      storage: const FlutterSecureStorage(),
+    );
+  }
+
   final Dio _dio;
   final FlutterSecureStorage _storage;
 

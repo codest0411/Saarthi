@@ -82,3 +82,11 @@ final recentHealthEventsProvider = StreamProvider<List<HealthEvent>>((ref) {
 final latestEngineBaselineProvider = StreamProvider<EngineBaseline?>((ref) {
   return ref.watch(databaseProvider).watchLatestEngineBaseline();
 });
+
+final recentRoadEventsProvider = StreamProvider<List<RoadEvent>>((ref) {
+  return ref.watch(databaseProvider).watchRecentRoadEvents(limit: 40);
+});
+
+final roadWearSummaryProvider = StreamProvider<RoadWearSummary>((ref) {
+  return ref.watch(databaseProvider).watchRoadWearSummary();
+});

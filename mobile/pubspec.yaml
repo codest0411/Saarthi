@@ -13,6 +13,7 @@ dependencies:
   flutter_riverpod: ^2.6.1
   go_router: ^14.6.2
   shared_preferences: ^2.3.3
+  workmanager: ^0.6.0
   core_ui:
     path: packages/core_ui
   core_data:
@@ -36,3 +37,4 @@ flutter:
   assets:
     - assets/audio/
     - assets/models/
+    - assets/sensors/

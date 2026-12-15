@@ -18,6 +18,11 @@ Third-party packages, pretrained models, and datasets used are documented below 
 | `speech_to_text` | Android on-device SpeechRecognizer wrapper | BSD-3-Clause |
 | `url_launcher` | WhatsApp & SMS reminder intents | BSD-3-Clause |
 | `record` | 16 kHz mono PCM audio window capture | Apache-2.0 |
+| `sensors_plus` | Accelerometer & gyroscope stream | BSD-3-Clause |
+| `geolocator` | GPS speed & coordinates | MIT |
+| `camera` | Optional privacy-safe road camera mode | BSD-3-Clause |
+| `flutter_foreground_task` | Android foreground sensing notification service | MIT |
+| `workmanager` | Periodic background sync to Cloudflare Worker | MIT |
 | `intl` | Number/date formatting | BSD-3-Clause |
 
 *(Additional packages for speech, sensors, foreground service, and camera will be recorded here as added in M2–M4.)*

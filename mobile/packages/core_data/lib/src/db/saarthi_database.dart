@@ -248,6 +248,97 @@ class SaarthiDatabase extends _$SaarthiDatabase {
           ..limit(1))
         .watchSingleOrNull();
   }
+
+  Future<void> saveRoadEvents(List<RoadEventsCompanion> events) async {
+    await batch((b) {
+      b.insertAllOnConflictUpdate(roadEvents, events);
+    });
+  }
+
+  Future<List<RoadEvent>> getUnsyncedRoadEvents({int limit = 100}) {
+    return (select(roadEvents)
+          ..where((t) => t.synced.equals(false))
+          ..orderBy([(t) => OrderingTerm.asc(t.recordedAt)])
+          ..limit(limit))
+        .get();
+  }
+
+  Future<void> markRoadEventsSynced(List<String> ids) async {
+    if (ids.isEmpty) return;
+    await (update(roadEvents)..where((t) => t.id.isIn(ids))).write(
+      const RoadEventsCompanion(synced: Value(true)),
+    );
+  }
+
+  Stream<List<RoadEvent>> watchRecentRoadEvents({int limit = 40}) {
+    return (select(roadEvents)
+          ..orderBy([(t) => OrderingTerm.desc(t.recordedAt)])
+          ..limit(limit))
+        .watch();
+  }
+
+  Stream<RoadWearSummary> watchRoadWearSummary() {
+    final since = DateTime.now().subtract(const Duration(days: 7));
+    return (select(roadEvents)
+          ..where((t) => t.recordedAt.isBiggerOrEqualValue(since)))
+        .watch()
+        .map((rows) {
+      var potholes = 0;
+      var rough = 0;
+      var breakers = 0;
+      var unsynced = 0;
+      var weightedWear = 0.0;
+
+      for (final r in rows) {
+        if (!r.synced) unsynced++;
+        switch (r.eventType) {
+          case 'pothole':
+            potholes++;
+            weightedWear += r.severity * 6.5;
+          case 'speed_breaker':
+            breakers++;
+            weightedWear += r.severity * 2.0;
+          default:
+            rough++;
+            weightedWear += r.severity * 3.5;
+        }
+      }
+
+      final wearScore = weightedWear.clamp(0.0, 100.0);
+      final roadQuality = rows.isEmpty
+          ? 92.0
+          : (100.0 - (weightedWear * 0.9)).clamp(15.0, 100.0);
+
+      return RoadWearSummary(
+        wearScore: double.parse(wearScore.toStringAsFixed(1)),
+        roadQualityScore: double.parse(roadQuality.toStringAsFixed(1)),
+        potholeCount: potholes,
+        speedBreakerCount: breakers,
+        roughPatchCount: rough,
+        unsyncedCount: unsynced,
+      );
+    });
+  }
+}
+
+class RoadWearSummary {
+  const RoadWearSummary({
+    this.wearScore = 0,
+    this.roadQualityScore = 92,
+    this.potholeCount = 0,
+    this.speedBreakerCount = 0,
+    this.roughPatchCount = 0,
+    this.unsyncedCount = 0,
+  });
+
+  final double wearScore;
+  final double roadQualityScore;
+  final int potholeCount;
+  final int speedBreakerCount;
+  final int roughPatchCount;
+  final int unsyncedCount;
+
+  int get totalEvents => potholeCount + speedBreakerCount + roughPatchCount;
 }
 
 class LedgerSummarySnapshot {

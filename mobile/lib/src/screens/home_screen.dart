@@ -14,6 +14,8 @@ class HomeScreen extends ConsumerWidget {
         const LedgerSummarySnapshot();
     final latestHealth = ref.watch(latestHealthEventProvider).valueOrNull;
     final baseline = ref.watch(latestEngineBaselineProvider).valueOrNull;
+    final wear =
+        ref.watch(roadWearSummaryProvider).valueOrNull ?? const RoadWearSummary();
 
     final hasFaultAlert =
         latestHealth != null && latestHealth.faultLabel != 'normal';
@@ -70,10 +72,14 @@ class HomeScreen extends ConsumerWidget {
         ),
         GlanceCard(
           title: 'Road Wear Score (RoadSense)',
-          value: '0 / 100 Wear',
-          subtitle: 'No rough-road impacts logged today',
+          value: '${wear.wearScore.round()} / 100 Wear',
+          subtitle: wear.totalEvents == 0
+              ? 'No rough-road impacts logged today'
+              : '${wear.potholeCount} potholes • Road score ${wear.roadQualityScore.round()}/100',
           icon: Icons.route_outlined,
-          accentColor: SaarthiTheme.warningAmber,
+          accentColor: wear.wearScore > 50
+              ? SaarthiTheme.dangerRed
+              : SaarthiTheme.warningAmber,
           onTap: () => context.go('/roadsense'),
         ),
         const SizedBox(height: 8),
