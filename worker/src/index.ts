@@ -24,7 +24,20 @@ const app = new Hono<{ Bindings: Env; Variables: { deviceId?: string } }>();
 app.use('/v1/*', async (c, next) => {
   const allowedOrigin = c.env.CORS_ORIGIN || 'http://localhost:5173';
   const middleware = cors({
-    origin: allowedOrigin,
+    origin: (origin) => {
+      if (!origin) return allowedOrigin;
+      if (
+        origin === allowedOrigin ||
+        origin === 'http://localhost:5173' ||
+        origin === 'https://saarthii.pages.dev' ||
+        origin === 'https://saarthi-dashboard.pages.dev' ||
+        origin.endsWith('.saarthii.pages.dev') ||
+        origin.endsWith('.saarthi-dashboard.pages.dev')
+      ) {
+        return origin;
+      }
+      return allowedOrigin;
+    },
     allowMethods: ['GET', 'POST', 'OPTIONS'],
     allowHeaders: ['Content-Type', 'Authorization'],
     maxAge: 86400
