@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'screens/consent_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/perf_screen.dart';
+import 'screens/services_hub_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final consent = ref.watch(consentProvider);
@@ -45,6 +46,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: '/roadsense',
             builder: (context, state) => const RoadSenseScreen(),
           ),
+          GoRoute(
+            path: '/hub',
+            builder: (context, state) => const ServicesHubScreen(),
+          ),
         ],
       ),
     ],
@@ -65,6 +70,7 @@ class _AppShell extends ConsumerWidget {
     '/vaanikhata',
     '/echoguard',
     '/roadsense',
+    '/hub',
   ];
 
   int _indexForLocation() {
@@ -138,6 +144,11 @@ class _AppShell extends ConsumerWidget {
             icon: Icon(Icons.add_road_outlined),
             selectedIcon: Icon(Icons.add_road_rounded),
             label: 'RoadSense',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.build_circle_outlined),
+            selectedIcon: Icon(Icons.build_circle_rounded),
+            label: 'Services',
           ),
         ],
       ),

@@ -1,4 +1,5 @@
 import 'package:core_data/core_data.dart';
+import 'package:core_ui/core_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,6 +14,7 @@ class PerfScreen extends ConsumerStatefulWidget {
 class _PerfScreenState extends ConsumerState<PerfScreen> {
   List<PerfMetric> _metrics = const [];
   String? _exportPath;
+  int? _batteryLevel;
 
   @override
   void initState() {
@@ -22,7 +24,7 @@ class _PerfScreenState extends ConsumerState<PerfScreen> {
 
   Future<void> _loadMetrics() async {
     final db = ref.read(databaseProvider);
-    final rows = await db.getRecentPerfMetrics(limit: 40);
+    final rows = await db.getRecentPerfMetrics(limit: 50);
     if (mounted) {
       setState(() => _metrics = rows);
     }
@@ -31,24 +33,59 @@ class _PerfScreenState extends ConsumerState<PerfScreen> {
   Future<void> _captureSnapshotAndExport() async {
     final logger = ref.read(perfLoggerProvider);
     await logger.logMemorySnapshot('manual_snapshot');
+    final battery = await logger.logBatterySnapshot('manual_battery');
     final path = await logger.exportMetricsJson();
     await _loadMetrics();
     if (mounted) {
-      setState(() => _exportPath = path);
+      setState(() {
+        _batteryLevel = battery;
+        _exportPath = path;
+      });
     }
+  }
+
+  double? _latestValue(String name) {
+    for (final m in _metrics) {
+      if (m.name == name) return m.value;
+    }
+    return null;
   }
 
   @override
   Widget build(BuildContext context) {
+    final coldStart = _latestValue('cold_start_ms');
+    final echoMs = _latestValue('echoguard_inference_ms');
+    final rssMb = _latestValue('manual_snapshot') ?? _latestValue('startup_rss');
+
     return Scaffold(
       appBar: AppBar(title: const Text('Saarthi Perf Telemetry')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          GlanceCard(
+            title: 'EchoGuard Inference Latency',
+            value: echoMs == null ? 'Not measured yet' : '${echoMs.toStringAsFixed(1)} ms',
+            subtitle: 'Target: < 100 ms per 4s audio window',
+            icon: Icons.timer_outlined,
+            accentColor: (echoMs ?? 0) < 100
+                ? SaarthiTheme.healthyGreen
+                : SaarthiTheme.dangerRed,
+            badgeText: (echoMs ?? 0) < 100 ? 'ON TARGET' : 'CHECK',
+          ),
+          GlanceCard(
+            title: 'Cold Start & Memory RSS',
+            value:
+                '${coldStart?.toStringAsFixed(0) ?? "--"} ms • ${rssMb?.toStringAsFixed(1) ?? "--"} MB',
+            subtitle:
+                'Target: < 2000 ms cold start • Battery: ${_batteryLevel ?? "--"}%',
+            icon: Icons.memory_rounded,
+            accentColor: SaarthiTheme.tealSecondary,
+          ),
+          const SizedBox(height: 10),
           FilledButton.icon(
             onPressed: _captureSnapshotAndExport,
             icon: const Icon(Icons.download_rounded),
-            label: const Text('Capture Memory & Export JSON'),
+            label: const Text('Capture Memory/Battery & Export JSON'),
           ),
           if (_exportPath != null) ...[
             const SizedBox(height: 10),

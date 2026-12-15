@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0] - Milestone 5 (Cross-Module Insights, Business Hub & Demo Mode)
+
+### Added
+- Implemented pure-Dart `CrossModuleInsightsCalculator` combining RoadSense wear, EchoGuard fault signals, and VaaniKhata expenses into combined wear score, true cost per km, maintenance forecast, and readiness score.
+- Added `ServicesHubScreen` (`/hub`) with EchoGuard-triggered partner garage parts quotes and credit/insurance readiness tiers.
+- Upgraded `PerfScreen` with target gauges (`< 100 ms` inference, `< 2000 ms` cold start, RSS memory, `battery_plus` level) and JSON export.
+- Added unified `DemoRunner` executing RoadSense CSV, VaaniKhata utterances, and EchoGuard WAVs through the production pipelines.
+
 ## [0.4.0] - Milestone 4 (RoadSense, Aggregation & Dashboard)
 
 ### Added

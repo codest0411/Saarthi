@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:battery_plus/battery_plus.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -11,6 +12,7 @@ class PerfLogger {
   PerfLogger(this._db);
 
   final SaarthiDatabase _db;
+  final Battery _battery = Battery();
 
   Future<void> logMetric({
     required String category,
@@ -36,6 +38,21 @@ class PerfLogger {
       value: double.parse(rssMb.toStringAsFixed(2)),
       unit: 'MB',
     );
+  }
+
+  Future<int?> logBatterySnapshot(String tag) async {
+    try {
+      final level = await _battery.batteryLevel;
+      await logMetric(
+        category: 'battery',
+        name: tag,
+        value: level.toDouble(),
+        unit: '%',
+      );
+      return level;
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<String> exportMetricsJson() async {

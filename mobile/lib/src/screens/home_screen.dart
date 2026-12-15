@@ -4,18 +4,47 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Driver cockpit home screen combining VaaniKhata, EchoGuard, and RoadSense signals.
-class HomeScreen extends ConsumerWidget {
+import '../demo/demo_runner.dart';
+
+/// Driver cockpit home screen combining VaaniKhata, EchoGuard, RoadSense, and insights.
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  bool _runningDemo = false;
+
+  Future<void> _runDemo() async {
+    setState(() => _runningDemo = true);
+    try {
+      await DemoRunner.runFullDemoFlow(ref);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Demo flow complete: RoadSense, VaaniKhata & EchoGuard updated!',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _runningDemo = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final consent = ref.watch(consentProvider);
     final today = ref.watch(todayLedgerSummaryProvider).valueOrNull ??
         const LedgerSummarySnapshot();
     final latestHealth = ref.watch(latestHealthEventProvider).valueOrNull;
     final baseline = ref.watch(latestEngineBaselineProvider).valueOrNull;
-    final wear =
-        ref.watch(roadWearSummaryProvider).valueOrNull ?? const RoadWearSummary();
+    final wear = ref.watch(roadWearSummaryProvider).valueOrNull ??
+        const RoadWearSummary();
+    final insights = ref.watch(crossModuleInsightsProvider);
 
     final hasFaultAlert =
         latestHealth != null && latestHealth.faultLabel != 'normal';
@@ -23,16 +52,24 @@ class HomeScreen extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        if (consent.demoMode) ...[
+          FilledButton.icon(
+            onPressed: _runningDemo ? null : _runDemo,
+            icon: Icon(
+              _runningDemo ? Icons.hourglass_top_rounded : Icons.play_arrow_rounded,
+            ),
+            label: Text(
+              _runningDemo
+                  ? 'Running End-to-End Demo Pipeline...'
+                  : 'Run Full Demo Flow (All 3 Modules)',
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
         GlanceCard(
           title: 'Next Recommended Action',
-          value: hasFaultAlert
-              ? 'Inspect ${latestHealth.faultLabel} (${latestHealth.urgency.toUpperCase()})'
-              : (today.pendingUdhaar > 0
-                  ? 'Follow up ₹${today.pendingUdhaar.round()} pending udhaar'
-                  : 'Log today’s fuel & trips by voice'),
-          subtitle: hasFaultAlert
-              ? latestHealth.advice
-              : 'Tap to open VaaniKhata in Hindi, Marathi, Kannada, or English',
+          value: insights.nextActionTitle,
+          subtitle: insights.nextActionSubtitle,
           icon: hasFaultAlert
               ? Icons.warning_amber_rounded
               : Icons.bolt_rounded,
@@ -40,15 +77,14 @@ class HomeScreen extends ConsumerWidget {
               ? SaarthiTheme.dangerRed
               : SaarthiTheme.saffronPrimary,
           badgeText: hasFaultAlert ? 'Urgent' : 'Action',
-          onTap: () =>
-              context.go(hasFaultAlert ? '/echoguard' : '/vaanikhata'),
+          onTap: () => context.go(insights.nextActionRoute),
         ),
         GlanceCard(
-          title: 'Today’s Earnings & Cost/km',
+          title: 'Today’s Earnings & True Cost/km',
           value:
-              '₹${today.totalIncome.round()} earned • Net ₹${today.netEarnings.round()}',
+              '₹${today.totalIncome.round()} earned • ₹${insights.costPerKm.toStringAsFixed(1)}/km',
           subtitle:
-              'Spent ₹${(today.totalFuel + today.totalExpense).round()} • Pending dues: ₹${today.pendingUdhaar.round()}',
+              'Net ₹${today.netEarnings.round()} (${insights.effectiveKm.toStringAsFixed(0)} km) • Dues ₹${today.pendingUdhaar.round()}',
           icon: Icons.account_balance_wallet_outlined,
           accentColor: SaarthiTheme.healthyGreen,
           onTap: () => context.go('/vaanikhata'),
@@ -68,19 +104,28 @@ class HomeScreen extends ConsumerWidget {
               ? SaarthiTheme.dangerRed
               : SaarthiTheme.tealSecondary,
           badgeText: latestHealth?.urgency.toUpperCase() ?? 'LOW',
-          onTap: () => context.go('/echoguard'),
+          onTap: () => context.go(hasFaultAlert ? '/hub' : '/echoguard'),
         ),
         GlanceCard(
-          title: 'Road Wear Score (RoadSense)',
-          value: '${wear.wearScore.round()} / 100 Wear',
-          subtitle: wear.totalEvents == 0
-              ? 'No rough-road impacts logged today'
-              : '${wear.potholeCount} potholes • Road score ${wear.roadQualityScore.round()}/100',
+          title: 'Wear Score & Maintenance Forecast',
+          value: '${insights.combinedWearScore.round()} / 100 Combined Wear',
+          subtitle:
+              '${insights.maintenanceForecast} • Est. ${insights.estimatedMaintenanceCostInr}',
           icon: Icons.route_outlined,
-          accentColor: wear.wearScore > 50
+          accentColor: insights.combinedWearScore > 50
               ? SaarthiTheme.dangerRed
               : SaarthiTheme.warningAmber,
+          badgeText: '${wear.potholeCount} potholes',
           onTap: () => context.go('/roadsense'),
+        ),
+        GlanceCard(
+          title: 'Readiness & Garage Hub',
+          value: 'Readiness ${insights.readinessScore}/100',
+          subtitle:
+              '${insights.readinessTier} • Tap for partner quotes & micro-credit',
+          icon: Icons.build_circle_outlined,
+          accentColor: SaarthiTheme.tealSecondary,
+          onTap: () => context.go('/hub'),
         ),
         const SizedBox(height: 8),
         OutlinedButton.icon(

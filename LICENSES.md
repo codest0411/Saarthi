@@ -23,6 +23,7 @@ Third-party packages, pretrained models, and datasets used are documented below 
 | `camera` | Optional privacy-safe road camera mode | BSD-3-Clause |
 | `flutter_foreground_task` | Android foreground sensing notification service | MIT |
 | `workmanager` | Periodic background sync to Cloudflare Worker | MIT |
+| `battery_plus` | Battery level telemetry for Perf diagnostics | BSD-3-Clause |
 | `intl` | Number/date formatting | BSD-3-Clause |
 
 *(Additional packages for speech, sensors, foreground service, and camera will be recorded here as added in M2–M4.)*
