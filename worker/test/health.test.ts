@@ -84,11 +84,11 @@ describe('Saarthi Worker M1 Foundation', () => {
     expect(authData.deviceId.length).toBeGreaterThan(8);
     expect(authData.token).toContain('.');
 
-    const unauthRes = await app.request('/v1/parse', { method: 'POST' }, env);
+    const unauthRes = await app.request('/v1/events/road', { method: 'POST' }, env);
     expect(unauthRes.status).toBe(401);
 
     const stubRes = await app.request(
-      '/v1/parse',
+      '/v1/events/road',
       {
         method: 'POST',
         headers: { Authorization: `Bearer ${authData.token}` }

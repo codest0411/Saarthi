@@ -3,6 +3,12 @@ import { cors } from 'hono/cors';
 import { z } from 'zod';
 import { rateLimitMiddleware, signDeviceToken, verifyDeviceToken } from './auth';
 import type { Env } from './types';
+import {
+  generateSummaryMessage,
+  parseLedgerWithAiFallback,
+  parseRequestSchema,
+  summaryRequestSchema,
+} from './vaanikhata';
 
 const app = new Hono<{ Bindings: Env; Variables: { deviceId?: string } }>();
 
@@ -99,12 +105,35 @@ app.post('/v1/events/road', requireDeviceAuth, (c) =>
 app.get('/v1/roadmap', (c) =>
   c.json({ error: 'Roadmap tiles land in Milestone 4' }, 501)
 );
-app.post('/v1/parse', requireDeviceAuth, (c) =>
-  c.json({ error: 'Workers AI ledger parse lands in Milestone 2' }, 501)
-);
-app.post('/v1/summary', requireDeviceAuth, (c) =>
-  c.json({ error: 'Weekly driver summary lands in Milestone 2' }, 501)
-);
+app.post('/v1/parse', requireDeviceAuth, async (c) => {
+  const body = await c.req.json().catch(() => null);
+  const parsed = parseRequestSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json(
+      { error: 'Invalid parse payload', details: parsed.error.flatten() },
+      400
+    );
+  }
+  const result = await parseLedgerWithAiFallback(
+    parsed.data.text,
+    parsed.data.language,
+    c.env
+  );
+  return c.json(result, 200);
+});
+
+app.post('/v1/summary', requireDeviceAuth, async (c) => {
+  const body = await c.req.json().catch(() => null);
+  const parsed = summaryRequestSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json(
+      { error: 'Invalid summary payload', details: parsed.error.flatten() },
+      400
+    );
+  }
+  const result = await generateSummaryMessage(parsed.data, c.env);
+  return c.json(result, 200);
+});
 app.post('/v1/fleet/vehicles', requireDeviceAuth, (c) =>
   c.json({ error: 'Fleet vehicle sync lands in Milestone 4' }, 501)
 );
