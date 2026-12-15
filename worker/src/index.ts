@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { z } from 'zod';
 import { rateLimitMiddleware, signDeviceToken, verifyDeviceToken } from './auth';
+import { audioSampleSchema, storeAudioSampleInR2 } from './echoguard';
 import type { Env } from './types';
 import {
   generateSummaryMessage,
@@ -140,8 +141,26 @@ app.post('/v1/fleet/vehicles', requireDeviceAuth, (c) =>
 app.get('/v1/fleet/health', (c) =>
   c.json({ error: 'Fleet health feed lands in Milestone 4' }, 501)
 );
-app.post('/v1/audio-sample', requireDeviceAuth, (c) =>
-  c.json({ error: 'Consent-gated audio upload lands in Milestone 3' }, 501)
-);
+app.post('/v1/audio-sample', requireDeviceAuth, async (c) => {
+  const body = await c.req.json().catch(() => null);
+  const parsed = audioSampleSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json(
+      {
+        error: 'Invalid audio sample payload or missing explicit consent',
+        details: parsed.error.flatten(),
+      },
+      400
+    );
+  }
+
+  if (!c.env.R2) {
+    return c.json({ error: 'R2 storage not configured' }, 503);
+  }
+
+  const deviceId = c.get('deviceId') ?? 'anonymous';
+  const stored = await storeAudioSampleInR2(deviceId, parsed.data, c.env);
+  return c.json(stored, 201);
+});
 
 export default app;
