@@ -87,14 +87,18 @@ describe('Saarthi Worker M1 Foundation', () => {
     const unauthRes = await app.request('/v1/events/road', { method: 'POST' }, env);
     expect(unauthRes.status).toBe(401);
 
-    const stubRes = await app.request(
+    const badPayloadRes = await app.request(
       '/v1/events/road',
       {
         method: 'POST',
-        headers: { Authorization: `Bearer ${authData.token}` }
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authData.token}`
+        },
+        body: JSON.stringify({})
       },
       env
     );
-    expect(stubRes.status).toBe(501);
+    expect(badPayloadRes.status).toBe(400);
   });
 });

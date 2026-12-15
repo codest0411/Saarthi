@@ -3,6 +3,14 @@ import { cors } from 'hono/cors';
 import { z } from 'zod';
 import { rateLimitMiddleware, signDeviceToken, verifyDeviceToken } from './auth';
 import { audioSampleSchema, storeAudioSampleInR2 } from './echoguard';
+import {
+  fleetVehicleSchema,
+  getFleetHealthOverview,
+  ingestRoadEvents,
+  queryRoadmapSegments,
+  roadBatchSchema,
+  upsertFleetVehicle,
+} from './roadsense';
 import type { Env } from './types';
 import {
   generateSummaryMessage,
@@ -99,13 +107,26 @@ async function requireDeviceAuth(c: any, next: any) {
   await next();
 }
 
-// Placeholder endpoint contracts verified in later milestones
-app.post('/v1/events/road', requireDeviceAuth, (c) =>
-  c.json({ error: 'Road event ingestion lands in Milestone 4' }, 501)
-);
-app.get('/v1/roadmap', (c) =>
-  c.json({ error: 'Roadmap tiles land in Milestone 4' }, 501)
-);
+app.post('/v1/events/road', requireDeviceAuth, async (c) => {
+  const body = await c.req.json().catch(() => null);
+  const parsed = roadBatchSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json(
+      { error: 'Invalid road events batch', details: parsed.error.flatten() },
+      400
+    );
+  }
+  const deviceId = c.get('deviceId') ?? 'anonymous';
+  const result = await ingestRoadEvents(deviceId, parsed.data.events, c.env);
+  return c.json(result, 201);
+});
+
+app.get('/v1/roadmap', async (c) => {
+  const bbox = c.req.query('bbox');
+  const zoom = c.req.query('zoom');
+  const data = await queryRoadmapSegments(bbox, zoom, c.env);
+  return c.json(data, 200);
+});
 app.post('/v1/parse', requireDeviceAuth, async (c) => {
   const body = await c.req.json().catch(() => null);
   const parsed = parseRequestSchema.safeParse(body);
@@ -135,12 +156,24 @@ app.post('/v1/summary', requireDeviceAuth, async (c) => {
   const result = await generateSummaryMessage(parsed.data, c.env);
   return c.json(result, 200);
 });
-app.post('/v1/fleet/vehicles', requireDeviceAuth, (c) =>
-  c.json({ error: 'Fleet vehicle sync lands in Milestone 4' }, 501)
-);
-app.get('/v1/fleet/health', (c) =>
-  c.json({ error: 'Fleet health feed lands in Milestone 4' }, 501)
-);
+app.post('/v1/fleet/vehicles', requireDeviceAuth, async (c) => {
+  const body = await c.req.json().catch(() => null);
+  const parsed = fleetVehicleSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json(
+      { error: 'Invalid fleet vehicle payload', details: parsed.error.flatten() },
+      400
+    );
+  }
+  const deviceId = c.get('deviceId') ?? 'anonymous';
+  const result = await upsertFleetVehicle(deviceId, parsed.data, c.env);
+  return c.json(result, 200);
+});
+
+app.get('/v1/fleet/health', async (c) => {
+  const overview = await getFleetHealthOverview(c.env);
+  return c.json(overview, 200);
+});
 app.post('/v1/audio-sample', requireDeviceAuth, async (c) => {
   const body = await c.req.json().catch(() => null);
   const parsed = audioSampleSchema.safeParse(body);
