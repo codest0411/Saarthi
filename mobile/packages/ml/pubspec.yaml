@@ -1,0 +1,11 @@
+name: ml
+description: On-device ML inference abstractions, delegate configuration, and audio/sensor DSP helpers.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.10.8
+
+dependencies:
+  flutter:
+    sdk: flutter

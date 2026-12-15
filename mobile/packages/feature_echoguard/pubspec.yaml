@@ -1,0 +1,18 @@
+name: feature_echoguard
+description: On-device acoustic vehicle fault detection for Saarthi.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.10.8
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.6.1
+  core_ui:
+    path: ../core_ui
+  core_data:
+    path: ../core_data
+  ml:
+    path: ../ml

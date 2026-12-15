@@ -1,0 +1,26 @@
+name: core_data
+description: Offline-first Drift database, device auth, consent preferences, and telemetry logging.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.10.8
+
+dependencies:
+  flutter:
+    sdk: flutter
+  dio: ^5.7.0
+  drift: ^2.22.1
+  flutter_riverpod: ^2.6.1
+  flutter_secure_storage: ^9.2.2
+  path: ^1.9.0
+  path_provider: ^2.1.5
+  shared_preferences: ^2.3.3
+  sqlite3_flutter_libs: ^0.5.28
+
+dev_dependencies:
+  build_runner: ^2.4.13
+  drift_dev: ^2.22.1
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter

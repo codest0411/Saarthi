@@ -1,0 +1,35 @@
+name: saarthi_app
+description: "Saarthi: offline-first on-device AI co-pilot for Indian commercial drivers."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.10.8
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  flutter_riverpod: ^2.6.1
+  go_router: ^14.6.2
+  shared_preferences: ^2.3.3
+  core_ui:
+    path: packages/core_ui
+  core_data:
+    path: packages/core_data
+  ml:
+    path: packages/ml
+  feature_vaanikhata:
+    path: packages/feature_vaanikhata
+  feature_echoguard:
+    path: packages/feature_echoguard
+  feature_roadsense:
+    path: packages/feature_roadsense
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
