@@ -5,7 +5,7 @@ compatibility_flags = ["nodejs_compat"]
 
 [vars]
 ENVIRONMENT = "production"
-CORS_ORIGIN = "https://saarthi.pages.dev"
+CORS_ORIGIN = "https://saarthii.pages.dev"
 
 [[d1_databases]]
 binding = "DB"
