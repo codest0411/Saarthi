@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Oversized accessible button for push-to-talk or one-tap vehicle diagnostics.
+/// Oversized accessible button with custom copper-marigold or crimson gradient.
 class VoiceActionButton extends StatelessWidget {
   const VoiceActionButton({
     super.key,
@@ -18,25 +18,66 @@ class VoiceActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final startColor = isActive ? scheme.error : const Color(0xFFFF8C24);
+    final endColor = isActive ? const Color(0xFFBE123C) : const Color(0xFFD95D00);
+
     return Semantics(
       button: true,
       label: label,
-      child: SizedBox(
-        width: double.infinity,
-        height: 64,
-        child: FilledButton.icon(
-          onPressed: onPressed,
-          style: FilledButton.styleFrom(
-            backgroundColor: isActive ? scheme.error : scheme.primary,
-            foregroundColor: isActive ? scheme.onError : scheme.onPrimary,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onPressed,
+          child: Ink(
+            height: 64,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: onPressed == null
+                    ? [
+                        scheme.surfaceContainerHighest,
+                        scheme.surfaceContainerHighest,
+                      ]
+                    : [startColor, endColor],
+              ),
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: onPressed == null
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: startColor.withValues(alpha: 0.30),
+                        blurRadius: 14,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
             ),
-          ),
-          icon: Icon(icon, size: 28),
-          label: Text(
-            label,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  icon,
+                  size: 28,
+                  color: onPressed == null
+                      ? scheme.onSurfaceVariant
+                      : Colors.white,
+                ),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Text(
+                    label,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: onPressed == null
+                          ? scheme.onSurfaceVariant
+                          : Colors.white,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

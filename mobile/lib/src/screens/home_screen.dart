@@ -52,17 +52,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        _CockpitHeroBanner(
+          netTodayInr: today.netEarnings.round(),
+          costPerKm: insights.costPerKm,
+          readinessScore: insights.readinessScore,
+          cloudSyncEnabled: consent.cloudSyncEnabled,
+        ),
+        const SizedBox(height: 12),
         if (consent.demoMode) ...[
-          FilledButton.icon(
+          VoiceActionButton(
+            label: _runningDemo
+                ? 'Running End-to-End Demo Pipeline...'
+                : 'Run Full Demo Flow (All 3 Modules)',
+            icon: _runningDemo
+                ? Icons.hourglass_top_rounded
+                : Icons.play_arrow_rounded,
             onPressed: _runningDemo ? null : _runDemo,
-            icon: Icon(
-              _runningDemo ? Icons.hourglass_top_rounded : Icons.play_arrow_rounded,
-            ),
-            label: Text(
-              _runningDemo
-                  ? 'Running End-to-End Demo Pipeline...'
-                  : 'Run Full Demo Flow (All 3 Modules)',
-            ),
           ),
           const SizedBox(height: 12),
         ],
@@ -76,7 +81,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           accentColor: hasFaultAlert
               ? SaarthiTheme.dangerRed
               : SaarthiTheme.saffronPrimary,
-          badgeText: hasFaultAlert ? 'Urgent' : 'Action',
+          badgeText: hasFaultAlert ? 'URGENT' : 'ACTION',
           onTap: () => context.go(insights.nextActionRoute),
         ),
         GlanceCard(
@@ -132,6 +137,144 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           onPressed: () => context.push('/perf'),
           icon: const Icon(Icons.speed_rounded),
           label: const Text('Open Diagnostics & Perf'),
+        ),
+      ],
+    );
+  }
+}
+
+class _CockpitHeroBanner extends StatelessWidget {
+  const _CockpitHeroBanner({
+    required this.netTodayInr,
+    required this.costPerKm,
+    required this.readinessScore,
+    required this.cloudSyncEnabled,
+  });
+
+  final int netTodayInr;
+  final double costPerKm;
+  final int readinessScore;
+  final bool cloudSyncEnabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF17223B),
+            Color(0xFF1F2A48),
+            Color(0xFF2B2133),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: SaarthiColors.marigold.withValues(alpha: 0.35),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'SHIFT COCKPIT',
+                style: TextStyle(
+                  color: SaarthiColors.marigoldGlow,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.4,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                decoration: BoxDecoration(
+                  color: SaarthiColors.mintTeal.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: SaarthiColors.mintTeal.withValues(alpha: 0.4),
+                  ),
+                ),
+                child: Text(
+                  cloudSyncEnabled ? 'EDGE SYNC ON' : 'LOCAL OFFLINE',
+                  style: const TextStyle(
+                    color: SaarthiColors.mintTeal,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _HeroStat(
+                  label: 'Net Today',
+                  value: '₹$netTodayInr',
+                  accent: SaarthiColors.chalkText,
+                ),
+              ),
+              Expanded(
+                child: _HeroStat(
+                  label: 'Cost / km',
+                  value: '₹${costPerKm.toStringAsFixed(1)}',
+                  accent: SaarthiColors.marigoldGlow,
+                ),
+              ),
+              Expanded(
+                child: _HeroStat(
+                  label: 'Readiness',
+                  value: '$readinessScore%',
+                  accent: SaarthiColors.mintTeal,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroStat extends StatelessWidget {
+  const _HeroStat({
+    required this.label,
+    required this.value,
+    required this.accent,
+  });
+
+  final String label;
+  final String value;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            color: SaarthiColors.slateMuted,
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: TextStyle(
+            color: accent,
+            fontSize: 22,
+            fontWeight: FontWeight.w900,
+          ),
         ),
       ],
     );

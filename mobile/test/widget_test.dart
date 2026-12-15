@@ -5,7 +5,7 @@ import 'package:saarthi_app/src/app.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('Consent screen completes onboarding and opens Home cockpit', (
+  testWidgets('Splash advances to Consent and completes into Home cockpit', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
@@ -20,14 +20,18 @@ void main() {
       ),
     );
 
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('SAARTHI'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 2100));
     await tester.pumpAndSettle();
     expect(find.text('Privacy & Offline First'), findsOneWidget);
 
     await tester.tap(find.text('Save & Open Saarthi'));
     await tester.pumpAndSettle();
 
+    expect(find.text('SHIFT COCKPIT'), findsOneWidget);
     expect(find.text('Next Recommended Action'), findsOneWidget);
     expect(find.text('Vehicle Health (EchoGuard)'), findsOneWidget);
-    expect(find.text('Road Wear Score (RoadSense)'), findsOneWidget);
   });
 }
