@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0] - Milestone 6 (Hardening, Docs & Presentation Readiness)
+
+### Added
+- Added TalkBack `Semantics` labels to `GlanceCard` and `VoiceActionButton`, global `vehicleSpeedKmhProvider` driving-speed lock (`> 10 km/h`) in `VaaniKhataScreen`, and stationary battery throttling (`< 2 km/h`) in `ForegroundSensingService`.
+- Completed documentation suite under `/docs` (`architecture.md`, `api-spec.md`, `privacy-and-safety.md`, `business-model.md`, `demo-script.md`, `pitch-outline.md`).
+- Added `scripts/setup-local.ps1` and `scripts/deploy-cloudflare.sh` and updated `README.md` and `LICENSES.md`.
+
 ## [0.5.0] - Milestone 5 (Cross-Module Insights, Business Hub & Demo Mode)
 
 ### Added

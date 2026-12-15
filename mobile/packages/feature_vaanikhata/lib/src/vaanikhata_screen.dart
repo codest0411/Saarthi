@@ -36,6 +36,8 @@ class _VaaniKhataScreenState extends ConsumerState<VaaniKhataScreen> {
     final state = ref.watch(vaaniControllerProvider);
     final ctrl = ref.read(vaaniControllerProvider.notifier);
     final consent = ref.watch(consentProvider);
+    final speedKmh = ref.watch(vehicleSpeedKmhProvider);
+    final isDrivingLocked = speedKmh > 10.0;
     final todayAsync = ref.watch(todayLedgerSummaryProvider);
     final weeklyAsync = ref.watch(weeklyLedgerSummaryProvider);
     final duesAsync = ref.watch(outstandingDuesProvider);
@@ -44,6 +46,10 @@ class _VaaniKhataScreenState extends ConsumerState<VaaniKhataScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        if (isDrivingLocked) ...[
+          SafetyLockBanner(speedKmh: speedKmh),
+          const SizedBox(height: 10),
+        ],
         todayAsync.when(
           data: (today) => GlanceCard(
             title: 'Today’s Khata (${today.entryCount} entries)',
@@ -112,6 +118,7 @@ class _VaaniKhataScreenState extends ConsumerState<VaaniKhataScreen> {
             Expanded(
               child: TextField(
                 controller: _manualController,
+                enabled: !isDrivingLocked,
                 decoration: const InputDecoration(
                   border: OutlineInputBorder(),
                   labelText: 'Type or edit transcript (when parked)',
@@ -123,7 +130,9 @@ class _VaaniKhataScreenState extends ConsumerState<VaaniKhataScreen> {
             SizedBox(
               height: 56,
               child: FilledButton(
-                onPressed: () => ctrl.parseTranscript(_manualController.text),
+                onPressed: isDrivingLocked
+                    ? null
+                    : () => ctrl.parseTranscript(_manualController.text),
                 child: const Text('Parse'),
               ),
             ),

@@ -81,6 +81,10 @@ class ForegroundSensingService {
     _accelSub = accelerometerEventStream(
       samplingPeriod: const Duration(milliseconds: 20),
     ).listen((a) {
+      // Save battery when vehicle is stationary (allows initial calibration if GPS has no fix yet).
+      if (_speedKmh > 0 && _speedKmh < 2.0) {
+        return;
+      }
       final nowMs = DateTime.now().millisecondsSinceEpoch;
       _window.add(
         ImuSample(

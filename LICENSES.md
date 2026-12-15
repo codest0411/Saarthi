@@ -13,8 +13,7 @@ Third-party packages, pretrained models, and datasets used are documented below 
 | `flutter_secure_storage` | Encrypted anonymous token storage | BSD-3-Clause |
 | `dio` | HTTP client for optional Worker sync | MIT |
 | `tflite_flutter` | On-device LiteRT/TFLite inference | Apache-2.0 |
-| `fftea` | Fast Fourier Transform for log-mel DSP | MIT |
-| `permission_handler` | Runtime mic/location/camera permissions | MIT |
+| `shared_preferences` | Local consent & Demo Mode flags | BSD-3-Clause |
 | `speech_to_text` | Android on-device SpeechRecognizer wrapper | BSD-3-Clause |
 | `url_launcher` | WhatsApp & SMS reminder intents | BSD-3-Clause |
 | `record` | 16 kHz mono PCM audio window capture | Apache-2.0 |
@@ -24,9 +23,16 @@ Third-party packages, pretrained models, and datasets used are documented below 
 | `flutter_foreground_task` | Android foreground sensing notification service | MIT |
 | `workmanager` | Periodic background sync to Cloudflare Worker | MIT |
 | `battery_plus` | Battery level telemetry for Perf diagnostics | BSD-3-Clause |
-| `intl` | Number/date formatting | BSD-3-Clause |
 
-*(Additional packages for speech, sensors, foreground service, and camera will be recorded here as added in M2–M4.)*
+## Dashboard Dependencies (Cloudflare Pages)
+
+| Package | Purpose | License |
+| :--- | :--- | :--- |
+| `react` / `react-dom` | UI framework | MIT |
+| `leaflet` | Interactive road-health map | BSD-2-Clause |
+| `lucide-react` | Dashboard icons | ISC |
+| `tailwindcss` | Utility CSS styling | MIT |
+| `vite` | Frontend bundler | MIT |
 
 ## Backend Dependencies (Cloudflare Worker)
 

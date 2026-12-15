@@ -26,8 +26,11 @@ class GlanceCard extends StatelessWidget {
     final theme = Theme.of(context);
     final accent = accentColor ?? theme.colorScheme.primary;
 
-    return Card(
-      child: InkWell(
+    return Semantics(
+      button: onTap != null,
+      label: '$title, $value. $subtitle',
+      child: Card(
+        child: InkWell(
         borderRadius: BorderRadius.circular(18),
         onTap: onTap,
         child: Padding(
@@ -98,6 +101,7 @@ class GlanceCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

@@ -129,6 +129,7 @@ class RoadSenseController extends StateNotifier<RoadSenseState> {
       onBumpDetected: _persistBump,
       onSpeedUpdated: (speed) {
         if (mounted) {
+          _ref.read(vehicleSpeedKmhProvider.notifier).state = speed;
           state = state.copyWith(currentSpeedKmh: speed);
         }
       },

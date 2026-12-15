@@ -51,6 +51,9 @@ final consentProvider =
   return ConsentNotifier(ref.watch(consentRepositoryProvider));
 });
 
+/// Updated by RoadSense GPS stream; used to enforce speed-lock safety across screens.
+final vehicleSpeedKmhProvider = StateProvider<double>((ref) => 0.0);
+
 final perfLoggerProvider = Provider<PerfLogger>((ref) {
   return PerfLogger(ref.watch(databaseProvider));
 });
