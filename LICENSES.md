@@ -17,6 +17,7 @@ Third-party packages, pretrained models, and datasets used are documented below 
 | `permission_handler` | Runtime mic/location/camera permissions | MIT |
 | `speech_to_text` | Android on-device SpeechRecognizer wrapper | BSD-3-Clause |
 | `url_launcher` | WhatsApp & SMS reminder intents | BSD-3-Clause |
+| `record` | 16 kHz mono PCM audio window capture | Apache-2.0 |
 | `intl` | Number/date formatting | BSD-3-Clause |
 
 *(Additional packages for speech, sensors, foreground service, and camera will be recorded here as added in M2–M4.)*

@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0] - Milestone 3 (EchoGuard End-to-End)
+
+### Added
+- Added `/ml-training/echoguard` YAMNet transfer-learning & quantized TFLite export pipeline plus 4 bundled 16 kHz PCM Demo WAV clips.
+- Implemented Cloudflare Worker `POST /v1/audio-sample` consent-gated R2 upload endpoint and Vitest coverage.
+- Implemented pure-Dart 16 kHz audio DSP (WAV/PCM decoding, VAD, 75 Hz high-pass RPM conditioning, 64-bin log-mel FFT), LiteRT/TFLite runner with NNAPI/GPU/CPU delegate fallback, spectral classifier fallback, and 2-window hysteresis in `ml`.
+- Implemented EchoGuard mic capture, personal healthy-engine baseline storage, continuous 2-window monitoring, optional R2 sample upload, and Home Cockpit wiring.
+
 ## [0.2.0] - Milestone 2 (VaaniKhata End-to-End)
 
 ### Added

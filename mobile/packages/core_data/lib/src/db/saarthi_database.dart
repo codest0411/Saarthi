@@ -212,6 +212,42 @@ class SaarthiDatabase extends _$SaarthiDatabase {
       );
     });
   }
+
+  Future<void> saveHealthEvent(HealthEventsCompanion event) async {
+    await into(healthEvents).insertOnConflictUpdate(event);
+  }
+
+  Stream<HealthEvent?> watchLatestHealthEvent() {
+    return (select(healthEvents)
+          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)])
+          ..limit(1))
+        .watchSingleOrNull();
+  }
+
+  Stream<List<HealthEvent>> watchRecentHealthEvents({int limit = 15}) {
+    return (select(healthEvents)
+          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)])
+          ..limit(limit))
+        .watch();
+  }
+
+  Future<void> saveEngineBaseline(EngineBaselinesCompanion baseline) async {
+    await into(engineBaselines).insertOnConflictUpdate(baseline);
+  }
+
+  Future<EngineBaseline?> getLatestEngineBaseline() {
+    return (select(engineBaselines)
+          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)])
+          ..limit(1))
+        .getSingleOrNull();
+  }
+
+  Stream<EngineBaseline?> watchLatestEngineBaseline() {
+    return (select(engineBaselines)
+          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)])
+          ..limit(1))
+        .watchSingleOrNull();
+  }
 }
 
 class LedgerSummarySnapshot {

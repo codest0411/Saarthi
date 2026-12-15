@@ -70,3 +70,15 @@ final recentLedgerEntriesProvider = StreamProvider<List<LedgerEntry>>((ref) {
 final outstandingDuesProvider = StreamProvider<List<DuesRecord>>((ref) {
   return ref.watch(databaseProvider).watchOutstandingDues();
 });
+
+final latestHealthEventProvider = StreamProvider<HealthEvent?>((ref) {
+  return ref.watch(databaseProvider).watchLatestHealthEvent();
+});
+
+final recentHealthEventsProvider = StreamProvider<List<HealthEvent>>((ref) {
+  return ref.watch(databaseProvider).watchRecentHealthEvents(limit: 15);
+});
+
+final latestEngineBaselineProvider = StreamProvider<EngineBaseline?>((ref) {
+  return ref.watch(databaseProvider).watchLatestEngineBaseline();
+});
