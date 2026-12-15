@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { build } from 'esbuild';
 
@@ -58,6 +58,10 @@ const prodHtml = rawHtml.replace(
 );
 writeFileSync(path.join(distDir, 'index.html'), prodHtml, 'utf8');
 
-// SPA fallback for Cloudflare Pages
+// 4. Copy static public/ assets (favicon.png, saarthi-logo.png) & SPA fallback
+const publicDir = path.join(root, 'public');
+if (existsSync(publicDir)) {
+  cpSync(publicDir, distDir, { recursive: true });
+}
 cpSync(path.join(distDir, 'index.html'), path.join(distDir, '404.html'));
 console.log('Built dashboard/dist via esbuild + tailwindcss.');

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:core_data/core_data.dart';
 import 'package:core_ui/core_ui.dart';
@@ -7,8 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Animated custom splash screen showcasing EchoGuard sonar, RoadSense lanes,
-/// and VaaniKhata voice core in Saarthi's obsidian-marigold-teal palette.
+/// Animated custom splash screen showcasing the official Saarthi road-and-voice logo.
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
@@ -32,7 +30,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
     _introController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 950),
+      duration: const Duration(milliseconds: 900),
     )..forward();
 
     _navTimer = Timer(const Duration(milliseconds: 1900), () {
@@ -56,55 +54,37 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       parent: _introController,
       curve: Curves.easeOutCubic,
     );
-    final scale = Tween<double>(begin: 0.86, end: 1.0).animate(
+    final scale = Tween<double>(begin: 0.85, end: 1.0).animate(
       CurvedAnimation(parent: _introController, curve: Curves.easeOutBack),
     );
 
     return Scaffold(
-      backgroundColor: SaarthiColors.obsidianBg,
+      backgroundColor: const Color(0xFF023D45),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
             colors: [
+              Color(0xFF023D45),
+              Color(0xFF042B34),
               SaarthiColors.obsidianBg,
-              Color(0xFF131D33),
-              Color(0xFF1A1829),
             ],
           ),
         ),
         child: Stack(
           children: [
-            // Ambient glow orbs
             Positioned(
-              top: -90,
-              right: -70,
+              top: -80,
+              right: -60,
               child: Container(
-                width: 260,
-                height: 260,
+                width: 240,
+                height: 240,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
                     colors: [
-                      SaarthiColors.marigold.withValues(alpha: 0.24),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: -100,
-              left: -80,
-              child: Container(
-                width: 280,
-                height: 280,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      SaarthiColors.mintTeal.withValues(alpha: 0.20),
+                      SaarthiColors.marigold.withValues(alpha: 0.22),
                       Colors.transparent,
                     ],
                   ),
@@ -123,20 +103,53 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           SizedBox(
-                            width: 190,
-                            height: 190,
-                            child: AnimatedBuilder(
-                              animation: _pulseController,
-                              builder: (context, _) {
-                                return CustomPaint(
-                                  painter: _SaarthiEmblemPainter(
-                                    progress: _pulseController.value,
+                            width: 210,
+                            height: 210,
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                AnimatedBuilder(
+                                  animation: _pulseController,
+                                  builder: (context, _) {
+                                    return CustomPaint(
+                                      size: const Size(210, 210),
+                                      painter: _SonarRingPainter(
+                                        progress: _pulseController.value,
+                                      ),
+                                    );
+                                  },
+                                ),
+                                Container(
+                                  width: 150,
+                                  height: 150,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(36),
+                                    border: Border.all(
+                                      color: SaarthiColors.marigold
+                                          .withValues(alpha: 0.55),
+                                      width: 2.2,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: SaarthiColors.marigold
+                                            .withValues(alpha: 0.25),
+                                        blurRadius: 24,
+                                        spreadRadius: 2,
+                                      ),
+                                    ],
                                   ),
-                                );
-                              },
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(34),
+                                    child: Image.asset(
+                                      'assets/images/saarthi_logo.png',
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 22),
+                          const SizedBox(height: 20),
                           ShaderMask(
                             shaderCallback: (bounds) => const LinearGradient(
                               colors: [
@@ -172,10 +185,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                               vertical: 7,
                             ),
                             decoration: BoxDecoration(
-                              color: SaarthiColors.navyElevated,
+                              color: const Color(0xFF062F37),
                               borderRadius: BorderRadius.circular(999),
                               border: Border.all(
-                                color: SaarthiColors.mintTeal.withValues(alpha: 0.4),
+                                color: SaarthiColors.mintTeal.withValues(alpha: 0.45),
                               ),
                             ),
                             child: const Row(
@@ -199,14 +212,14 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                               ],
                             ),
                           ),
-                          const SizedBox(height: 36),
+                          const SizedBox(height: 32),
                           SizedBox(
                             width: 140,
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(999),
                               child: const LinearProgressIndicator(
                                 minHeight: 4,
-                                backgroundColor: SaarthiColors.navyElevated,
+                                backgroundColor: Color(0xFF062F37),
                                 valueColor: AlwaysStoppedAnimation<Color>(
                                   SaarthiColors.marigold,
                                 ),
@@ -227,88 +240,29 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   }
 }
 
-class _SaarthiEmblemPainter extends CustomPainter {
-  const _SaarthiEmblemPainter({required this.progress});
+class _SonarRingPainter extends CustomPainter {
+  const _SonarRingPainter({required this.progress});
 
   final double progress;
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final maxR = size.width * 0.46;
+    final maxR = size.width * 0.48;
 
-    // 1. Expanding EchoGuard acoustic radar rings
     for (var i = 0; i < 2; i++) {
       final t = (progress + i * 0.5) % 1.0;
-      final radius = maxR * (0.55 + t * 0.45);
+      final radius = maxR * (0.68 + t * 0.32);
       final ringPaint = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.0
-        ..color = SaarthiColors.mintTeal.withValues(alpha: (1.0 - t) * 0.45);
+        ..color = SaarthiColors.mintTeal.withValues(alpha: (1.0 - t) * 0.55);
       canvas.drawCircle(center, radius, ringPaint);
-    }
-
-    // 2. Outer metallic cockpit ring
-    final baseCirclePaint = Paint()
-      ..shader = const RadialGradient(
-        colors: [
-          SaarthiColors.navyElevated,
-          SaarthiColors.obsidianBg,
-        ],
-      ).createShader(Rect.fromCircle(center: center, radius: maxR * 0.66));
-    canvas.drawCircle(center, maxR * 0.66, baseCirclePaint);
-
-    final rimPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.2
-      ..shader = const SweepGradient(
-        colors: [
-          SaarthiColors.marigold,
-          SaarthiColors.mintTeal,
-          SaarthiColors.marigoldGlow,
-          SaarthiColors.marigold,
-        ],
-      ).createShader(Rect.fromCircle(center: center, radius: maxR * 0.66));
-    canvas.drawCircle(center, maxR * 0.66, rimPaint);
-
-    // 3. RoadSense converging highway lane arc
-    final roadPaint = Paint()
-      ..color = SaarthiColors.marigold.withValues(alpha: 0.9)
-      ..strokeWidth = 3.0
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
-
-    final leftLane = Path()
-      ..moveTo(center.dx - 24, center.dy + 34)
-      ..quadraticBezierTo(center.dx - 10, center.dy + 12, center.dx - 5, center.dy - 4);
-    final rightLane = Path()
-      ..moveTo(center.dx + 24, center.dy + 34)
-      ..quadraticBezierTo(center.dx + 10, center.dy + 12, center.dx + 5, center.dy - 4);
-    canvas.drawPath(leftLane, roadPaint);
-    canvas.drawPath(rightLane, roadPaint);
-
-    // 4. VaaniKhata voice equalizer crest inside upper half
-    final barPaint = Paint()
-      ..strokeWidth = 4.2
-      ..strokeCap = StrokeCap.round;
-
-    const heights = [12.0, 22.0, 30.0, 22.0, 12.0];
-    for (var i = 0; i < heights.length; i++) {
-      final offsetIdx = i - 2;
-      final wave = 0.75 + 0.25 * sin((progress * 2 * pi) + i * 0.9);
-      final h = heights[i] * wave;
-      final x = center.dx + offsetIdx * 9.5;
-      barPaint.color = i == 2 ? SaarthiColors.marigoldGlow : SaarthiColors.mintTeal;
-      canvas.drawLine(
-        Offset(x, center.dy - 14 - h / 2),
-        Offset(x, center.dy - 14 + h / 2),
-        barPaint,
-      );
     }
   }
 
   @override
-  bool shouldRepaint(covariant _SaarthiEmblemPainter oldDelegate) {
+  bool shouldRepaint(covariant _SonarRingPainter oldDelegate) {
     return oldDelegate.progress != progress;
   }
 }

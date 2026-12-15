@@ -113,13 +113,20 @@ export function App() {
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <header className="border-b border-slate-800 bg-slate-900/70 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-amber-400">
-              Saarthi Civic &amp; Fleet Intelligence
-            </h1>
-            <p className="text-sm text-slate-400">
-              Crowdsourced Road Health Heatmap &amp; Vehicle Maintenance Monitor
-            </p>
+          <div className="flex items-center gap-3">
+            <img
+              src="/saarthi-logo.png"
+              alt="Saarthi logo"
+              className="h-11 w-11 rounded-xl border border-amber-400/30 shadow-sm"
+            />
+            <div>
+              <h1 className="text-xl font-bold tracking-tight text-amber-400">
+                Saarthi Civic &amp; Fleet Intelligence
+              </h1>
+              <p className="text-sm text-slate-400">
+                Crowdsourced Road Health Heatmap &amp; Vehicle Maintenance Monitor
+              </p>
+            </div>
           </div>
           <div className="flex items-center gap-3">
             <span
